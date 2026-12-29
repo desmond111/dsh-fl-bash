@@ -41,15 +41,25 @@ dsh plugin --profile web add https://github.com/desmond111/dsh-fl-bash
 
 （`dsh plugin` 会把参数转发给 profile 目录里的 pnpm；profile 名换成你自己的。）
 
-### 卸载
+### 关闭或卸载后，会自动换回 PowerShell 吗？
 
-在 **插件** 页移除 `dsh-fl-bash`，或命令行：
+**用整个插件的开关关闭、或卸载，都会自动换回 PowerShell。** 三种操作的区别如下：
 
-```powershell
-dsh plugin --profile web remove dsh-fl-bash
-```
+| 操作 | 作用位置 | 关闭/卸载后 |
+|---|---|---|
+| 关闭插件卡片上的大开关（或详情页右上角开关） | 从 `package.json` 的 `dsh.profile.bundles` 移除本 bundle | `cordis.patch.yml` 和 `presets.patch.yml` 两层补丁一起退出组合 → 各预设回退到官方默认，**PowerShell 自动恢复**，`fl_bash` 消失；包文件保留在磁盘，随时可再打开开关 |
+| 卸载（详情页「卸载」按钮，或命令行 `dsh plugin --profile web remove dsh-fl-bash`） | 先从 `dsh.profile.bundles` 移除并卸载运行时，再执行 `pnpm remove` | 同上，**PowerShell 自动恢复**，包文件一并删除 |
+| 只关详情页「包含的组件」里 `dsh-fl-bash` 那一行的小开关 | 只往 profile 的 `cordis.patch.yml` 写一条 `disabled: true` | **不会换回 PowerShell！** 工具不注册了，但 `presets.patch.yml` 仍在禁用 PowerShell，结果会变成 `fl_bash` 和 `pwsh` **都用不了**。请用上面整个插件的开关 |
 
-移除后各预设恢复为官方默认（PowerShell 回来），`fl_bash` 工具消失。
+生效时机：
+
+- **启用了 HMR 的环境（如默认 Web profile）**：重组合立即发生；但**已经开始过的旧会话保留原工具集**，**新开会话**（或在空白未发消息的会话里重选模式）才会看到 PowerShell 回来、`fl_bash` 消失。
+- **未启用 HMR 或桌面端启动期加载的 bundle**：需要**完全退出并重启 DSH** 才会恢复。
+
+两个例外（如果你的环境做过以下改动，恢复可能被挡住）：
+
+1. **在「设置 → Agent 预设」里用编辑器保存过这些预设，或手改过 profile 的 `cordis.patch.yml`**：DSH 会把完整 `config.plugins` 写进 profile 的 `cordis.patch.yml`，而 profile 补丁层优先级高于任何 bundle。卸载后这份用户层覆盖仍在，里面若固化了 `tool-pwsh: disabled: true`，PowerShell 就不会自动回来——到 `profiles/<你的 profile>/cordis.patch.yml` 里把对应的 `preset-*` 覆盖段删掉即可恢复。
+2. 若 profile 的 `cordis.patch.yml` 里残留了一条只针对 `id: dsh-fl-bash` 的 `{ id: dsh-fl-bash, disabled: ... }` 小开关记录，插件卸载后 DSH 只会打一条“找不到该条目”的 warning 并跳过，不影响运行，也可以顺手删掉。
 
 ## 安装后发生了什么
 
