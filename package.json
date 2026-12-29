@@ -1,0 +1,91 @@
+{
+  "name": "dsh-fl-bash",
+  "version": "1.0.0",
+  "description": "fl_bash for every DeepSeek Harness agent mode on Windows x64: a Bash-compatible shell tool backed by the bundled flash-sh interpreter (no Git Bash / WSL / MSYS2). Installs enabled and replaces PowerShell in the Standard, Chat, PTC, Minimal, Cordis and Claude Code presets.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "fl-bash",
+    "bash",
+    "shell",
+    "windows",
+    "all-agent-modes"
+  ],
+  "license": "MIT",
+  "author": "desmond111 (https://github.com/desmond111)",
+  "contributors": [
+    "LarryE135 (https://github.com/LarryE135)"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/desmond111/dsh-fl-bash.git"
+  },
+  "homepage": "https://github.com/desmond111/dsh-fl-bash#readme",
+  "bugs": {
+    "url": "https://github.com/desmond111/dsh-fl-bash/issues"
+  },
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "vendor",
+    "test",
+    "scripts",
+    "cordis.patch.yml",
+    "presets.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_LICENSES.md",
+    "THIRD_PARTY_LICENSE_TEXTS.txt"
+  ],
+  "scripts": {
+    "test": "node test/run.mjs",
+    "sync-presets": "node scripts/sync-presets.mjs"
+  },
+  "engines": {
+    "node": ">=22.15",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "flBash": {
+    "interpreter": "flash-sh",
+    "interpreterVersion": "1.2.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml",
+        "./presets.patch.yml"
+      ],
+      "platforms": [
+        "win32"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "fl-bash shell for every agent mode",
+    "description": "Enables the Bash-compatible fl_bash tool in every built-in agent mode on Windows x64. Bundles the flash-sh interpreter (no Git Bash, WSL, or MSYS2 required), turns itself on at install, and replaces PowerShell with fl_bash in the Standard, Chat, PTC, Minimal, Cordis, and Claude Code presets. Commands still follow the DSH sandbox and approval policy."
+  }
+}

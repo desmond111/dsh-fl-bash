@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "fl-bash 全模式 Bash 工具",
+    "description": "在 Windows x64 上为所有内置 Agent 模式启用 Bash 兼容的 fl_bash 工具：内置 flash-sh 解释器，不依赖 Git Bash / WSL / MSYS2。安装即启用，并让标准、聊天、PTC、极简、Cordis 与 Claude Code 预设都用它替代 PowerShell。命令仍受 DSH 沙箱与审批约束。"
+  }
+}
