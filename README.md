@@ -1,6 +1,6 @@
 # dsh-fl-bash
 
-把 **fl_bash**（Windows x64 上的 Bash 兼容 shell 工具）做成 DSH 标准插件（bundle）：在 DSH 的「插件 → 添加插件」里填 GitHub 地址就能安装，装完在 **所有内置 Agent 模式**里都能直接调用 `fl_bash`，并让它替代原来的 PowerShell 工具。
+把 **fl_bash**（Windows x64 上的 Bash 兼容 shell 工具）做成 DSH 标准插件（bundle）：在 DSH 的「插件 → 添加插件」里填 GitHub 地址安装、打开开关后，在 **所有内置 Agent 模式**里都能直接调用 `fl_bash`，并让它替代原来的 PowerShell 工具。
 
 - 工具名：`fl_bash`（不占用 `bash` / `pwsh` / `run_code`）
 - 平台：**Windows x64**（包内自带 `flash-sh.exe`，不依赖 Git Bash / WSL / MSYS2）
@@ -17,14 +17,21 @@
    - `https://github.com/desmond111/dsh-fl-bash`
    - `github:desmond111/dsh-fl-bash`
    - `https://github.com/desmond111/dsh-fl-bash.git`
-3. 点安装并等它完成。新 bundle 会被追加到 profile 的 bundle 列表末尾，所以它的补丁层排在官方 `@deepseek-ai/dsh-web-app` 之后，能覆盖官方预设。
-4. 桌面端如果提示需要重启，就完全退出后重新打开；Web profile 启用了 HMR 时会直接生效。
-5. 插件页里应出现组件 **「fl-bash 全模式 Bash 工具」**。新开一个会话，无论选标准、聊天、PTC、极简、Cordis 还是 Claude Code 模式，模型都能看到并调用 `fl_bash`。
+3. 点 **安装** 并等它完成（页面弹出「已安装 / 版本 1.0.0」）。
+4. **打开启用开关**：DSH 对第三方插件默认先装不启用——点安装弹窗里的 **立即启用**，或在下方「已安装插件」里找到 **「fl-bash 全模式 Bash 工具」** 卡片，把右侧开关拨到开。
+   - 开关打开后，bundle 会追加进 profile `package.json` 的 `dsh.profile.bundles` 列表末尾，排在官方 `@deepseek-ai/dsh-web-app` 之后，从而覆盖官方预设。
+   - 启用 HMR 的 Web profile 会**立即生效、无需重启**：点进详情页，「包含的组件」应显示 `共 1 个 · 1 运行中`。没有 HMR 或桌面端提示需要重启时，完全退出后重新打开即可。
+5. 新开一个会话，无论选标准、聊天、PTC、极简、Cordis 还是 Claude Code 模式，模型都能看到并调用 `fl_bash`。
 
 > 固定到某个提交：`https://github.com/desmond111/dsh-fl-bash#<40 位 commit SHA>`。
 >
-> DSH 安装 Git 来源的插件时会让 pnpm 走 `git` 拉取仓库，所以机器需要能访问 GitHub（或给 git 配代理 / 加速镜像）。如果 `github.com` 直连不通，可以把 GitHub 地址改写成你信任的镜像，或临时配置：
-> `git config --global url."https://ghproxy.net/https://github.com/".insteadOf "https://github.com/"`（第三方加速，自担风险；用完 `--unset` 取消）。
+> **GitHub 连不上时**：DSH 安装 Git 来源的插件会让 pnpm 走 `git` 拉取仓库，安装前还有一道 `git ls-remote` 预检查（默认 5 秒超时）。这台机器必须能通过 git 访问 GitHub。如果 `github.com` 直连不通，DSH 的 git 安全检查会过滤 `GIT_CONFIG_*` 环境变量，所以要把加速映射写进 git 配置（第三方加速，自担风险）：
+>
+> ```powershell
+> git config --global url."https://ghproxy.net/https://github.com/".insteadOf "https://github.com/"
+> # 用完后取消：
+> # git config --global --unset url."https://ghproxy.net/https://github.com/".insteadOf
+> ```
 
 ### 命令行
 
@@ -50,7 +57,7 @@ dsh plugin --profile web remove dsh-fl-bash
 
 | 补丁 | 作用 |
 |---|---|
-| `cordis.patch.yml` | 插入 Host 行 `dsh-fl-bash`（name `dsh-fl-bash`），`config.enabled: true`，也就是**安装即启用** |
+| `cordis.patch.yml` | 插入 Host 行 `dsh-fl-bash`（name `dsh-fl-bash`），`config.enabled: true`（bundle 开关打开即启用 fl_bash） |
 | `presets.patch.yml` | 由 `scripts/sync-presets.mjs` 从当前 DSH 官方预设生成：给 Chat 的白名单加 `fl_bash`，并禁用各模式里的 PowerShell shell 行，让 `fl_bash` 成为唯一 shell |
 
 `presets.patch.yml` 由 DSH `0.3.0-rc.4` 自带的 5 个预设 + 已安装的 `dsh-claude-preset 1.0.4` 生成，包含 6 个模式：
