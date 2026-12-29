@@ -5,7 +5,7 @@
 - 工具名：`fl_bash`（不占用 `bash` / `pwsh` / `run_code`）
 - 平台：**Windows x64**（包内自带 `flash-sh.exe`，不依赖 Git Bash / WSL / MSYS2）
 - 运行时依赖：无；安装脚本：无
-- 兼容的 DSH：`^0.3.0-rc.4`（本仓库在 DSH `0.3.0-rc.4` 上实测）
+- 兼容的 DSH：`^0.4.0-rc.2`（本仓库在 DSH `0.4.0-rc.2` 上实测）
 - 上游实现：基于 [LarryE135/dsh-flash-presets](https://github.com/LarryE135/dsh-flash-presets) 的 `plugins/flash-sh`（fl-bash `1.2.3`，解释器 flash-sh `1.2.3`，MIT）
 
 ## 安装（在 DSH 里输入 GitHub 地址）
@@ -21,7 +21,7 @@
 4. **打开启用开关**：DSH 对第三方插件默认先装不启用——点安装弹窗里的 **立即启用**，或在下方「已安装插件」里找到 **「fl-bash 全模式 Bash 工具」** 卡片，把右侧开关拨到开。
    - 开关打开后，bundle 会追加进 profile `package.json` 的 `dsh.profile.bundles` 列表末尾，排在官方 `@deepseek-ai/dsh-web-app` 之后，从而覆盖官方预设。
    - 启用 HMR 的 Web profile 会**立即生效、无需重启**：点进详情页，「包含的组件」应显示 `共 1 个 · 1 运行中`。没有 HMR 或桌面端提示需要重启时，完全退出后重新打开即可。
-5. 新开一个会话，无论选标准、聊天、PTC、极简、Cordis 还是 Claude Code 模式，模型都能看到并调用 `fl_bash`。
+5. 新开一个会话，无论选标准、聊天、PTC、极简还是 Cordis 模式（以及生成补丁时本机已安装且兼容的 Claude Code 模式），模型都能看到并调用 `fl_bash`。
 
 > 固定到某个提交：`https://github.com/desmond111/dsh-fl-bash#<40 位 commit SHA>`。
 >
@@ -70,7 +70,7 @@ dsh plugin --profile web add https://github.com/desmond111/dsh-fl-bash
 | `cordis.patch.yml` | 插入 Host 行 `dsh-fl-bash`（name `dsh-fl-bash`），`config.enabled: true`（bundle 开关打开即启用 fl_bash） |
 | `presets.patch.yml` | 由 `scripts/sync-presets.mjs` 从当前 DSH 官方预设生成：给 Chat 的白名单加 `fl_bash`，并禁用各模式里的 PowerShell shell 行，让 `fl_bash` 成为唯一 shell |
 
-`presets.patch.yml` 由 DSH `0.3.0-rc.4` 自带的 5 个预设 + 已安装的 `dsh-claude-preset 1.0.4` 生成，包含 6 个模式：
+`presets.patch.yml` 由 DSH `0.4.0-rc.2` 自带的 5 个预设生成，覆盖这 5 个内置模式（若生成时 profile 里装有 `dsh-claude-preset`，也会一并生成 `preset-claude-code`）：
 
 | Agent 模式 | 预设行 | 如何接上 fl_bash | 原 PowerShell shell |
 |---|---|---|---|
@@ -79,13 +79,13 @@ dsh plugin --profile web add https://github.com/desmond111/dsh-fl-bash
 | PTC | `preset-ptc` | PTC 根把 Host 工具生成为 SDK 绑定 `fl_bash` | `tool-pwsh` 已禁用 |
 | 极简 | `preset-minimal` | 继承 Host 的 native 根注册表 | `persistent-pwsh` 已禁用（终端后端保留） |
 | Cordis | `preset-cordis` | 继承 Host 的 native 根注册表 | `tool-pwsh` 已禁用 |
-| Claude Code | `preset-claude-code` | 继承 Host 的 native 根注册表 | `tool-pwsh` 已禁用 |
+| Claude Code（可选，需已安装 `dsh-claude-preset`） | `preset-claude-code` | 继承 Host 的 native 根注册表 | `tool-pwsh` 已禁用 |
 
 补充说明：
 
 - **自定义 / 第三方预设**：没有 `allow` 白名单的预设会自动继承 Host 注册的 `fl_bash`，无需改动；如果某个自定义预设像 Chat 一样用 `allow: [...]` 限定工具，需要把 `fl_bash` 加进那个列表（照 `presets.patch.yml` 里 `preset-chat` 的写法）；如果它还带自己的 pwsh 行，想让 `fl_bash` 成为唯一 shell 就照其它预设那样把那一行 `disabled: true`。
 - **你在 profile 里自己改过的预设优先**：DSH 的 profile 补丁层最后应用。如果你在 `cordis.patch.yml` 里改过某个预设，你的版本会覆盖本 bundle 的版本（这时该模式可能仍是 pwsh + fl_bash 并存）。
-- **没装 `dsh-claude-preset` 的 DSH**：补丁里针对 `preset-claude-code` 的条目匹配不到行，DSH 会打一条 warning 并跳过，不影响其它模式。
+- **Claude Code 模式**：只有在运行 `sync-presets.mjs` 时 `--profile-dir` 指向的 profile 里装了 `dsh-claude-preset`，补丁才会包含 `preset-claude-code`（旧版 `dsh-claude-preset` 引用的 `dsh-workflow-ptc` 等包在 DSH 0.4 已移除，需搭配兼容 DSH 0.4 的版本）。没装该预设时不生成对应条目，DSH 也不会产生找不到行的 warning。
 - **和上游 `fl-bash` / `dsh-flash-presets` 共存**：本包沿用上游的进程内协调器（同一个 `fl_bash` 只会注册一次；`dsh-flash-presets` 的 fl-bash 组件行优先，本包的行会让位并写日志）。同时安装时本包的行 id `dsh-fl-bash` 不会和上游的 `fl-bash-standalone` 撞 id。
 
 ## 配置
@@ -131,12 +131,20 @@ dsh plugin --profile web add https://github.com/desmond111/dsh-fl-bash
 
 ## 兼容性与升级
 
-- `engines.dsh` 是 `^0.3.0-rc.4`：DSH 0.3.x 可以安装，0.4.0 及以上会被 DSH 的版本检查拒绝，避免把旧版预设声明套到新版本上。
-- `presets.patch.yml` 是**从某个 DSH 版本生成**的快照。升级 DSH 后（尤其是 0.3.x 里预设新增了工具/提示词时），在装了新版 DSH 的机器上重新生成并发布：
+- `engines.dsh` 是 `^0.4.0-rc.2`：DSH 0.4.x 可以安装，0.3.x 或 0.5.0 及以上会被 DSH 的版本检查拒绝，避免把新版预设声明套到旧版本上。
+- `presets.patch.yml` 是**从某个 DSH 版本生成**的快照。升级 DSH 后，在装了新版 DSH 的机器上重新生成并发布：
 
   ```powershell
   node scripts/sync-presets.mjs --dsh "<DSH 安装目录>\cli\node_modules\@deepseek-ai\dsh" --profile-dir "<DSH_HOME>\profiles\web"
   node scripts/sync-presets.mjs ... --check   # 只检查是否最新，不写文件
+  ```
+
+  如果是桌面版（Desktop），DSH 包在 `app.asar` 归档里，普通 `node` 读不到，要用 DSH 自带的 Electron 以 Node 模式运行：
+
+  ```powershell
+  $env:ELECTRON_RUN_AS_NODE = "1"
+  & "<DeepSeek Harness.exe 路径>" scripts/sync-presets.mjs --dsh "<...>\app.asar\dsh\node_modules\@deepseek-ai\dsh" --profile-dir "$env:USERPROFILE\.dsh\profiles\desktop"
+  Remove-Item Env:\ELECTRON_RUN_AS_NODE
   ```
 
   脚本直接读取已安装 DSH 自带的 `dsh-web-app/presets/*.patch.yml`（以及可选的 `dsh-claude-preset`），不会把预设硬编码在脚本里。生成后按需更新 `package.json` 的 `engines.dsh` 并重新提交。
@@ -154,6 +162,8 @@ $env:DSH_HOST_NM = "<DSH 安装目录>\cli\node_modules"
 $env:FLASH_SH_TEST_BIN = (Resolve-Path ".\vendor\win32-x64\flash-sh.exe").Path
 node test/run.mjs
 ```
+
+桌面版（Desktop）要在 `app.asar` 上跑完整自测时，同样需用 DSH 自带的 Electron 以 Node 模式执行（同时设好上面两个变量，`DSH_HOST_NM` 指向 `...\app.asar\dsh\node_modules`；不要提前用 `Resolve-Path` 解析 asar 内部路径，也不要用 `&` 而不加 `Start-Process -Wait` 调用 GUI 子系统的 Electron）。
 
 目录：
 
