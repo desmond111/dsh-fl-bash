@@ -1,7 +1,7 @@
 {
   "name": "dsh-fl-bash",
   "version": "1.0.0",
-  "description": "fl_bash for every DeepSeek Harness agent mode on Windows x64: a Bash-compatible shell tool backed by the bundled flash-sh interpreter (no Git Bash / WSL / MSYS2). Installs enabled and replaces PowerShell in the Standard, Chat, PTC, Minimal, Cordis and Claude Code presets.",
+  "description": "fl_bash for every DeepSeek Harness agent mode on Windows x64: a Bash-compatible shell tool backed by the bundled flash-sh interpreter (no Git Bash / WSL / MSYS2). Enables fl_bash and replaces PowerShell in the Standard, Chat, PTC, Minimal, Cordis and Claude Code presets once the bundle is enabled.",
   "keywords": [
     "dsh",
     "dsh-plugin",
